@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>4択クイズゲーム</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            background: #eaf4ff;
+            padding: 40px;
+        }
+
+        .quiz-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            margin: auto;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-box">
+        <h1>4択クイズゲーム！</h1>
+        <h2 id="question">問題が表示されます</h2>
+
+        <div id="choices"></div>
+
+        <p id="result"></p>
+        <p id="score"></p>
+
+        <button id="next" onclick="nextQuestion()" hidden>
+            次の問題へ
+        </button>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "日本の首都は？",
+                choices: ["大阪", "東京", "京都", "福岡"],
+                answer: "東京"
+            },
+            {
+                question: "1 + 1 は？",
+                choices: ["1", "2", "3", "4"],
+                answer: "2"
+            },
+            {
+                question: "HTMLは何を作るために使う？",
+                choices: ["Webページ", "ゲーム機", "カメラ", "音楽"],
+                answer: "Webページ"
+            }
+        ];
+
+        let current = 0;
+        let points = 0;
+
+        function showQuestion() {
+            const q = questions[current];
+
+            document.getElementById("question").textContent = q.question;
+            document.getElementById("result").textContent = "";
+            document.getElementById("score").textContent = "";
+            document.getElementById("next").hidden = true;
+
+            const choices = document.getElementById("choices");
+            choices.innerHTML = "";
+
+            q.choices.forEach(choice => {
+                const button = document.createElement("button");
+                button.textContent = choice;
+                button.onclick = () => checkAnswer(choice);
+                choices.appendChild(button);
+            });
+        }
+
+        function checkAnswer(choice) {
+            const correct = questions[current].answer;
+
+            if (choice === correct) {
+                document.getElementById("result").textContent = "正解！";
+                points++;
+            } else {
+                document.getElementById("result").textContent =
+                    "不正解！正解は " + correct;
+            }
+
+            document.getElementById("score").textContent =
+                "現在の得点：" + points;
+
+            document.querySelectorAll("#choices button").forEach(button => {
+                button.disabled = true;
+            });
+
+            document.getElementById("next").hidden = false;
+        }
+
+        function nextQuestion() {
+            current++;
+
+            if (current < questions.length) {
+                showQuestion();
+            } else {
+                document.querySelector(".quiz-box").innerHTML =
+                    "<h1>クイズ終了！</h1>" +
+                    "<h2>あなたの得点：" + points +
+                    " / " + questions.length + "</h2>" +
+                    "<button onclick='location.reload()'>もう一度遊ぶ</button>";
+            }
+        }
+
+        showQuestion();
+    </script>
+
+</body>
+</html>
